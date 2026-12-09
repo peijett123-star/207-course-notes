@@ -55,9 +55,7 @@ public class Aliasing {
     public static int[] addCopy(int[] arr, int amount) {
         int[] copy= new int[arr.length];
         System.arraycopy(arr, 0, copy, 0, arr.length);
-        for (int i = 0; i < copy.length; i++){
-            copy[i] += 10;
-        }
+        addInPlace(copy, amount);
         return copy;
     }
 }

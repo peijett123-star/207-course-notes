@@ -27,19 +27,73 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+interface Borrowable {
+  + loanPeriodDays() : int
+  + borrow(member : Member, checkoutDate : LocalDate) : Loan
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class CirculatingItem {
+  - loanPeriodDays : int
+  + loanPeriodDays() : int
+  + borrow(member : Member, checkoutDate : LocalDate) : Loan
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class ReferenceItem
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class Member {
+  - memberNumber : String
+  - lateFeeBalance : BigDecimal
+  + waiveLateFee() : void
+}
 
-' TODO: add the arrows between all of your types.
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
 
+class Library {
+  + logIn(memberNumber : String) : Member
+  + borrow(member : Member, catalogueNumber : String, checkoutDate : LocalDate) : Loan
+  + isOnLoan(item : CirculatingItem) : boolean
+  + placeHold(member : Member, catalogueNumber : String) : Hold
+}
+
+class Catalogue {
+  + find(catalogueNumber : String) : Item
+  + add(item : Item) : void
+}
+
+class Loan {
+  - dueDate : LocalDate
+  - returnedOn : LocalDate
+  + isActive() : boolean
+}
+
+class Hold
+
+Item <|-- CirculatingItem
+Item <|-- ReferenceItem
+Borrowable <|.. CirculatingItem
+Catalogue "1" --> "0..*" Item
+Library "1" --> "1" Catalogue
+Library "1" --> "0..*" Member : registers
+Library "1" --> "0..*" Loan : tracks
+Library "1" --> "0..*" Hold : tracks
+Loan "0..*" --> "1" CirculatingItem : item
+Loan "0..*" --> "1" Member : borrower
+Hold "0..*" --> "1" CirculatingItem : requested item
+Hold "0..*" --> "1" Member : requester
+Librarian ..> Catalogue
+Librarian ..> Member
+
+note right of CirculatingItem
+  Book and DVD use the same class.
+  A book has a 21-day loan period.
+  A DVD has a 7-day loan period.
+end note
+
+note right of Loan
+  Active until a return is recorded.
+  At most one active loan per item.
+end note
 @enduml
