@@ -103,15 +103,11 @@ public class NumberTriangle {
    * @return the root value at the location indicated by path
    */
   public int retrieve(String path) {
-    NumberTriangle current = this;
+    NumberTriangle node = this;
     for (int i = 0; i < path.length(); i++) {
-      if (path.charAt(i) == 'l') {
-        current = current.left;
-      } else {
-        current = current.right;
-      }
+      node = path.charAt(i) == 'l' ? node.left : node.right;
     }
-    return current.root;
+    return node.root;
   }
 
   /**
@@ -164,52 +160,26 @@ public class NumberTriangle {
    * @throws IOException may naturally occur if an issue reading the file occurs
    */
   public static NumberTriangle loadTriangle(String fname) throws IOException {
-    NumberTriangle top = null;
-    NumberTriangle[] previousRow = null;
-
     try (BufferedReader reader = Files.newBufferedReader(Path.of(fname))) {
-      String line = reader.readLine();
-      while (line != null) {
-        String[] numbers = line.trim().split(" +");
-        NumberTriangle[] currentRow = new NumberTriangle[numbers.length];
-        for (int i = 0; i < numbers.length; i++) {
-          currentRow[i] = new NumberTriangle(readNumber(numbers[i]));
+      NumberTriangle top = new NumberTriangle(Integer.parseInt(reader.readLine().strip()));
+      NumberTriangle[] previousRow = {top};
+
+      String line;
+      while ((line = reader.readLine()) != null) {
+        String[] values = line.strip().split("\\s+");
+        NumberTriangle[] row = new NumberTriangle[values.length];
+        for (int i = 0; i < values.length; i++) {
+          row[i] = new NumberTriangle(Integer.parseInt(values[i]));
         }
 
-        if (previousRow == null) {
-          top = currentRow[0];
-        } else {
-          // Neighboring parents use the same object for their shared child.
-          for (int i = 0; i < previousRow.length; i++) {
-            previousRow[i].setLeft(currentRow[i]);
-            previousRow[i].setRight(currentRow[i + 1]);
-          }
+        for (int i = 0; i < previousRow.length; i++) {
+          previousRow[i].setLeft(row[i]);
+          previousRow[i].setRight(row[i + 1]);
         }
-
-        previousRow = currentRow;
-        line = reader.readLine();
+        previousRow = row;
       }
+      return top;
     }
-    return top;
-  }
-
-  /** Reads a signed decimal integer, one digit at a time. */
-  private static int readNumber(String text) {
-    int sign = 1;
-    int firstDigit = 0;
-    if (text.charAt(0) == '-') {
-      sign = -1;
-      firstDigit = 1;
-    } else if (text.charAt(0) == '+') {
-      firstDigit = 1;
-    }
-
-    int value = 0;
-    for (int i = firstDigit; i < text.length(); i++) {
-      int digit = text.charAt(i) - '0';
-      value = value * 10 + sign * digit;
-    }
-    return value;
   }
 
   /**
